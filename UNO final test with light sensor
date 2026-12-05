@@ -1,0 +1,107 @@
+
+/*
+  DECORATIVE TRAFFIC LIGHT
+  Arduino Uno
+  Three LEDs + Light Sensor
+
+  DAYTIME:
+  Green -> Yellow -> Red -> Repeat
+
+  NIGHTTIME:
+  Flashing Yellow
+*/
+
+// LED PIN CONNECTIONS
+const int RED_LED = 8;
+const int YELLOW_LED = 9;
+const int GREEN_LED = 10;
+
+// LIGHT SENSOR
+const int LIGHT_SENSOR = A0;
+
+// LIGHT SENSOR THRESHOLD
+const int DARK_THRESHOLD = 400;
+
+// TRAFFIC LIGHT TIMING
+const unsigned long GREEN_TIME = 5000;
+const unsigned long YELLOW_TIME = 2000;
+const unsigned long RED_TIME = 5000;
+const unsigned long FLASH_TIME = 1000;
+
+// Turn all LEDs off
+void allLightsOff() {
+  digitalWrite(RED_LED, LOW);
+  digitalWrite(YELLOW_LED, LOW);
+  digitalWrite(GREEN_LED, LOW);
+}
+
+// Red light
+void redLight() {
+  allLightsOff();
+  digitalWrite(RED_LED, HIGH);
+}
+
+// Yellow light
+void yellowLight() {
+  allLightsOff();
+  digitalWrite(YELLOW_LED, HIGH);
+}
+
+// Green light
+void greenLight() {
+  allLightsOff();
+  digitalWrite(GREEN_LED, HIGH);
+}
+
+// Check if it is dark
+bool isNight() {
+  return analogRead(LIGHT_SENSOR) < DARK_THRESHOLD;
+}
+
+// Setup
+void setup() {
+
+  pinMode(RED_LED, OUTPUT);
+  pinMode(YELLOW_LED, OUTPUT);
+  pinMode(GREEN_LED, OUTPUT);
+
+  allLightsOff();
+
+  Serial.begin(9600);
+}
+
+// Main program
+void loop() {
+
+  // NIGHTTIME MODE
+  if (isNight()) {
+
+    yellowLight();
+    delay(FLASH_TIME);
+
+    allLightsOff();
+    delay(FLASH_TIME);
+
+    return;
+  }
+
+  // DAYTIME TRAFFIC LIGHT SEQUENCE
+
+  // GREEN - 5 SECONDS
+  greenLight();
+  delay(GREEN_TIME);
+
+  if (isNight()) return;
+
+  // YELLOW - 2 SECONDS
+  yellowLight();
+  delay(YELLOW_TIME);
+
+  if (isNight()) return;
+
+  // RED - 5 SECONDS
+  redLight();
+  delay(RED_TIME);
+
+  // REPEAT BACK TO GREEN
+}
